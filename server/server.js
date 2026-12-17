@@ -3,6 +3,7 @@ const jwt = require("jsonwebtoken");
 const express = require("express");
 const cors = require("cors");
 const authMiddleware = require("./middleware/authMiddleware");
+const favoritesRouter = require("./routes/favorites");
 
 const pool = require("./db");
 
@@ -24,6 +25,7 @@ const PORT = process.env.PORT || 5001;
 app.use(cors());
 app.use(express.json());
 app.use("/uploads", express.static("uploads"));
+app.use("/favorites", favoritesRouter);
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -229,32 +231,6 @@ app.get("/my-apartments", authMiddleware, async (req, res) => {
   }
 });
 
-app.get("/favorites", authMiddleware, async (req, res) => {
-  try {
-    const result = await pool.query(
-      `
-          SELECT apartments.*
-          FROM favorites
-
-          JOIN apartments
-          ON apartments.id =
-          favorites.apartment_id
-
-          WHERE favorites.user_id = $1
-          `,
-      [req.user.userId],
-    );
-
-    res.json(result.rows);
-  } catch (error) {
-    console.log(error);
-
-    res.status(500).json({
-      error: "Server error",
-    });
-  }
-});
-
 app.get("/messages/:apartmentId", authMiddleware, async (req, res) => {
   try {
     const result = await pool.query(
@@ -380,29 +356,6 @@ app.get("/reviews/:apartmentId", async (req, res) => {
     );
 
     res.json(result.rows);
-  } catch (error) {
-    console.log(error);
-
-    res.status(500).json({
-      error: "Server error",
-    });
-  }
-});
-
-app.delete("/favorites/:id", authMiddleware, async (req, res) => {
-  try {
-    await pool.query(
-      `
-        DELETE FROM favorites
-        WHERE user_id = $1
-        AND apartment_id = $2
-        `,
-      [req.user.userId, req.params.id],
-    );
-
-    res.json({
-      message: "Removed from favorites",
-    });
   } catch (error) {
     console.log(error);
 
@@ -688,47 +641,6 @@ app.post("/login", async (req, res) => {
         email: user.rows[0].email,
       },
     });
-  } catch (error) {
-    console.log(error);
-
-    res.status(500).json({
-      error: "Server error",
-    });
-  }
-});
-
-app.post("/favorites/:id", authMiddleware, async (req, res) => {
-  try {
-    const apartmentId = req.params.id;
-
-    const userId = req.user.userId;
-
-    const existing = await pool.query(
-      `
-          SELECT * FROM favorites
-          WHERE user_id = $1
-          AND apartment_id = $2
-          `,
-      [userId, apartmentId],
-    );
-
-    if (existing.rows.length > 0) {
-      return res.status(400).json({
-        error: "Already in favorites",
-      });
-    }
-
-    const result = await pool.query(
-      `
-          INSERT INTO favorites
-          (user_id, apartment_id)
-          VALUES ($1, $2)
-          RETURNING *
-          `,
-      [userId, apartmentId],
-    );
-
-    res.json(result.rows[0]);
   } catch (error) {
     console.log(error);
 
