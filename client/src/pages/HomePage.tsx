@@ -15,6 +15,7 @@ import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import type { Apartment } from "../types/Apartment";
 import { loadApartments } from "../api/apartmentsApi";
+import { addFavorite, getFavorites, removeFavorite } from "../api/favoritesApi";
 import "./HomePage.css";
 
 /* ================= MAP EVENTS ================= */
@@ -145,17 +146,9 @@ function HomePage() {
 
     async function loadFavorites() {
       try {
-        const res = await fetch("http://127.0.0.1:5001/favorites", {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        });
+        const data = await getFavorites();
 
-        const data = await res.json();
-
-        setFavorites(data.map((a: any) => a.id));
-
-        console.log("FAVORITES RAW:", data);
+        setFavorites(data.map((apartment) => apartment.id));
       } catch (e) {
         console.log(e);
       }
@@ -165,25 +158,21 @@ function HomePage() {
   }, [user]);
 
   async function addToFavorites(apartmentId: number) {
-    await fetch(`http://127.0.0.1:5001/favorites/${apartmentId}`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-      },
-    });
-
-    setFavorites((prev) => [...prev, apartmentId]);
+    try {
+      await addFavorite(apartmentId);
+      setFavorites((prev) => [...prev, apartmentId]);
+    } catch (e) {
+      console.log(e);
+    }
   }
 
   async function removeFromFavorites(apartmentId: number) {
-    await fetch(`http://127.0.0.1:5001/favorites/${apartmentId}`, {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-      },
-    });
-
-    setFavorites((prev) => prev.filter((id) => id !== apartmentId));
+    try {
+      await removeFavorite(apartmentId);
+      setFavorites((prev) => prev.filter((id) => id !== apartmentId));
+    } catch (e) {
+      console.log(e);
+    }
   }
 
   /* ================= UI ================= */

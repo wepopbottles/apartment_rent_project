@@ -1,6 +1,7 @@
 import { apiFetch } from "./api";
+import type { Apartment } from "../types/Apartment";
 
-export async function getFavorites() {
+export async function getFavorites(): Promise<Apartment[]> {
   return apiFetch("/favorites");
 }
 
