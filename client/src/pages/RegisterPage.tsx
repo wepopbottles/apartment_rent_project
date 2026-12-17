@@ -1,0 +1,69 @@
+import { useState } from "react"
+import { useAuth } from "../context/AuthContext";
+
+
+function RegisterPage() {
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+
+  const { login } = useAuth();
+
+  async function handleRegister() {
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:5001/register",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email,
+            password,
+          }),
+        }
+      )
+
+      const data = await response.json()
+
+      console.log(data)
+
+      login(data.token)
+
+      alert("Registration successful")
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  return (
+    <div style={{ padding: 40 }}>
+      <h1>Register</h1>
+
+      <input
+        placeholder="Email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+
+      <br />
+      <br />
+
+      <input
+        type="password"
+        placeholder="Password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+
+      <br />
+      <br />
+
+      <button onClick={handleRegister}>
+        Register
+      </button>
+    </div>
+  )
+}
+
+export default RegisterPage

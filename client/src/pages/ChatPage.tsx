@@ -1,0 +1,149 @@
+import { useEffect, useState } from "react";
+import { io } from "socket.io-client";
+import { useParams } from "react-router-dom";
+
+const socket = io("http://127.0.0.1:5001");
+
+function ChatPage() {
+  const { id } = useParams();
+
+  const [messages, setMessages] = useState<any[]>([]);
+
+  const [text, setText] = useState("");
+
+  const [onlineUsers, setOnlineUsers] = useState<string[]>([]);
+
+  const [typingUser, setTypingUser] = useState("");
+
+  useEffect(() => {
+    fetch(`http://127.0.0.1:5001/messages/${id}`, {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        setMessages(data);
+      })
+      .catch((err) => console.log(err));
+
+    socket.emit("join_room", String(id));
+
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+
+    if (user) {
+      socket.emit("register_user", user.id);
+    }
+
+    socket.on("receive_message", (data) => {
+      setMessages((prev) => [...prev, data]);
+    });
+
+    socket.on("online_users", (users) => {
+      setOnlineUsers(users);
+    });
+
+    socket.on("user_typing", (data) => {
+      setTypingUser(data.email);
+
+      setTimeout(() => {
+        setTypingUser("");
+      }, 2000);
+    });
+
+    return () => {
+      socket.off("receive_message");
+      socket.off("online_users");
+      socket.off("user_typing");
+    };
+  }, [id]);
+
+  async function sendMessage() {
+    if (!text) return;
+
+    try {
+      const response = await fetch("http://127.0.0.1:5001/messages", {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+
+        body: JSON.stringify({
+          apartmentId: Number(id),
+          text,
+        }),
+      });
+
+      const data = await response.json();
+
+      socket.emit("send_message", {
+        ...data,
+        room: id,
+      });
+
+      setText("");
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  return (
+    <div style={{ padding: 40 }}>
+      <h1>Чат</h1>
+
+      <div
+        style={{
+          border: "1px solid #ccc",
+          borderRadius: 20,
+          padding: 20,
+          height: 400,
+          overflowY: "auto",
+          marginBottom: 20,
+        }}
+      >
+        {messages.map((msg) => (
+          <div
+            key={msg.id}
+            style={{
+              marginBottom: 20,
+            }}
+          >
+            <strong>
+              {msg.email}
+
+              {onlineUsers.includes(String(msg.sender_id)) && " 🟢"}
+            </strong>
+
+            <p>{msg.text}</p>
+          </div>
+        ))}
+      </div>
+
+      {typingUser && <p>{typingUser} печатает...</p>}
+
+      <input
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+
+          const user = JSON.parse(localStorage.getItem("user") || "null");
+
+          if (!user) return;
+
+          socket.emit("typing", {
+            room: id,
+            email: user.email,
+          });
+        }}
+        placeholder="Сообщение"
+      />
+
+      <button onClick={sendMessage}>Отправить</button>
+    </div>
+  );
+}
+
+export default ChatPage;
