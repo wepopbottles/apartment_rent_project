@@ -64,7 +64,7 @@ flowchart TB
 
 ### Стало
 
-Диаграмма показывает основные компоненты по коду коммита `2074b6e` ветки `final/refactored`. Группировка страниц совпадает с исходной диаграммой.
+Диаграмма показывает основные компоненты по коду коммита `013e5a6` ветки `final/refactored`. Группировка страниц совпадает с исходной диаграммой.
 
 ```mermaid
 flowchart TB
@@ -95,7 +95,7 @@ flowchart TB
         Favorites["routes/favorites.js · Express Router"]
         Query["apartmentsQuery.js · построение SQL"]
         Middleware["authMiddleware.js"]
-        Pool["db.js · пул подключений"]
+        Pool["db.js · пул PostgreSQL<br/>настройки из переменных окружения"]
         Uploads["Папка uploads"]
 
         Http -->|/favorites| Favorites
@@ -117,9 +117,9 @@ flowchart TB
     Pool --> Db
 ```
 
-`HomePage` использует `favoritesApi`, а `Navbar` и `ChatPage` получают данные сессии из `AuthContext`. HTTP-запросы, Socket.IO и адреса фотографий используют общий адрес из `config.ts`. На сервере маршруты избранного вынесены в Express Router, а SQL для каталога строит `apartmentsQuery.js`.
+`HomePage` использует `favoritesApi`, а `Navbar`, `ChatPage` и `ProfilePage` получают данные пользователя из `AuthContext`. HTTP-запросы, Socket.IO и адреса фотографий используют общий адрес из `config.ts`. На сервере маршруты избранного вынесены в Express Router, а SQL для каталога строит `apartmentsQuery.js`. Пул PostgreSQL читает настройки из переменных окружения, а middleware авторизации проверяет токен без записи заголовка `Authorization` в журнал.
 
-[Код клиента после рефакторинга](https://github.com/wepopbottles/apartment_rent_project/tree/2074b6e99293378e7055b8e10541c9a478bde1b8/client/src) · [Код сервера после рефакторинга](https://github.com/wepopbottles/apartment_rent_project/tree/2074b6e99293378e7055b8e10541c9a478bde1b8/server)
+[Код клиента после рефакторинга](https://github.com/wepopbottles/apartment_rent_project/tree/013e5a652bd9ef74eb06e95860c6284d5bc2aff6/client/src) · [Код сервера после рефакторинга](https://github.com/wepopbottles/apartment_rent_project/tree/013e5a652bd9ef74eb06e95860c6284d5bc2aff6/server)
 
 ## Запахи кода в исходной версии
 
