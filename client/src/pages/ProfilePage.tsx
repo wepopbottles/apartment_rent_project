@@ -3,15 +3,11 @@ import { SERVER_URL } from "../config";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { useAuth } from "../context/AuthContext";
 import type { Apartment } from "../types/Apartment";
 
-type User = {
-  id: number;
-  email: string;
-};
-
 function ProfilePage() {
-  const [user, setUser] = useState<User | null>(null);
+  const { user } = useAuth();
 
   const [myApartments, setMyApartments] = useState<Apartment[]>([]);
 
@@ -22,26 +18,9 @@ function ProfilePage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    loadProfile();
     loadMyApartments();
     loadFavorites();
   }, []);
-
-  async function loadProfile() {
-    try {
-      const response = await fetch(`${SERVER_URL}/profile`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-
-      const data = await response.json();
-
-      setUser(data);
-    } catch (error) {
-      console.log(error);
-    }
-  }
 
   async function loadMyApartments() {
     try {
