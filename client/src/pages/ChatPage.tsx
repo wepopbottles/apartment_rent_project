@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import { useParams } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const socket = io("http://127.0.0.1:5001");
 
 function ChatPage() {
   const { id } = useParams();
+  const { token, user } = useAuth();
+  const userId = user?.id;
 
   const [messages, setMessages] = useState<any[]>([]);
 
@@ -16,23 +19,24 @@ function ChatPage() {
   const [typingUser, setTypingUser] = useState("");
 
   useEffect(() => {
+    if (!id || !token) return;
+
+    let active = true;
     fetch(`http://127.0.0.1:5001/messages/${id}`, {
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${token}`,
       },
     })
       .then((res) => res.json())
       .then((data) => {
-        setMessages(data);
+        if (active) setMessages(data);
       })
       .catch((err) => console.log(err));
 
     socket.emit("join_room", String(id));
 
-    const user = JSON.parse(localStorage.getItem("user") || "null");
-
-    if (user) {
-      socket.emit("register_user", user.id);
+    if (userId != null) {
+      socket.emit("register_user", userId);
     }
 
     socket.on("receive_message", (data) => {
@@ -52,14 +56,15 @@ function ChatPage() {
     });
 
     return () => {
+      active = false;
       socket.off("receive_message");
       socket.off("online_users");
       socket.off("user_typing");
     };
-  }, [id]);
+  }, [id, token, userId]);
 
   async function sendMessage() {
-    if (!text) return;
+    if (!text || !token || !id) return;
 
     try {
       const response = await fetch("http://127.0.0.1:5001/messages", {
@@ -68,7 +73,7 @@ function ChatPage() {
         headers: {
           "Content-Type": "application/json",
 
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${token}`,
         },
 
         body: JSON.stringify({
@@ -128,8 +133,6 @@ function ChatPage() {
         value={text}
         onChange={(e) => {
           setText(e.target.value);
-
-          const user = JSON.parse(localStorage.getItem("user") || "null");
 
           if (!user) return;
 
