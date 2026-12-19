@@ -26,7 +26,6 @@ function authMiddleware(req, res, next) {
 
 function authMiddleware(req, res, next) {
   try {
-    console.log("AUTH HEADER:", req.headers.authorization);
 
     const authHeader = req.headers.authorization;
 

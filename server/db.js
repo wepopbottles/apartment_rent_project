@@ -1,11 +1,5 @@
-const { Pool } = require("pg")
+const { Pool } = require("pg");
 
-const pool = new Pool({
-  user: "postgres",
-  host: "localhost",
-  database: "apartment_rent",
-  password: "Т160806vgi",
-  port: 5432,
-})
+const pool = new Pool();
 
-module.exports = pool
+module.exports = pool;
