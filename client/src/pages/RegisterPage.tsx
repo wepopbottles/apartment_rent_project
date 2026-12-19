@@ -28,9 +28,12 @@ function RegisterPage() {
 
       const data = await response.json()
 
-      console.log(data)
+      if (!response.ok) {
+        alert(data.error)
+        return
+      }
 
-      login(data.token)
+      login(data.token, data.user)
 
       alert("Registration successful")
     } catch (error) {
