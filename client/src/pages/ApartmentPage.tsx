@@ -1,3 +1,5 @@
+import { SERVER_URL } from "../config";
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
@@ -43,7 +45,7 @@ function ApartmentPage() {
 
       {apartment.image && (
         <img
-          src={`http://127.0.0.1:5001${apartment.image}`}
+          src={`${SERVER_URL}${apartment.image}`}
           alt={apartment.title}
           style={{
             width: "100%",

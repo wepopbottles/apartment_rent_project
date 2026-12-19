@@ -1,3 +1,5 @@
+import { SERVER_URL } from "../config";
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -27,7 +29,7 @@ function ProfilePage() {
 
   async function loadProfile() {
     try {
-      const response = await fetch("http://127.0.0.1:5001/profile", {
+      const response = await fetch(`${SERVER_URL}/profile`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
@@ -43,7 +45,7 @@ function ProfilePage() {
 
   async function loadMyApartments() {
     try {
-      const response = await fetch("http://127.0.0.1:5001/my-apartments", {
+      const response = await fetch(`${SERVER_URL}/my-apartments`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
@@ -66,7 +68,7 @@ function ProfilePage() {
 
   async function loadFavorites() {
     try {
-      const response = await fetch("http://127.0.0.1:5001/favorites", {
+      const response = await fetch(`${SERVER_URL}/favorites`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },

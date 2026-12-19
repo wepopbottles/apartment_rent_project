@@ -1,9 +1,11 @@
+import { SERVER_URL } from "../config";
+
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { io } from "socket.io-client";
 import { useEffect, useState } from "react";
 
-const socket = io("http://127.0.0.1:5001");
+const socket = io(SERVER_URL);
 
 function Navbar() {
   const [notifications, setNotifications] = useState<

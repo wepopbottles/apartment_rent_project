@@ -1,3 +1,5 @@
+import { SERVER_URL } from "../config";
+
 import { useEffect, useState } from "react";
 
 import { useNavigate } from "react-router-dom";
@@ -56,7 +58,7 @@ function FavoritesPage() {
         >
           {apt.image && (
             <img
-              src={`http://127.0.0.1:5001${apt.image}`}
+              src={`${SERVER_URL}${apt.image}`}
               alt={apt.title}
               style={{
                 width: 300,

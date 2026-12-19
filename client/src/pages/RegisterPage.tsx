@@ -1,3 +1,5 @@
+import { SERVER_URL } from "../config";
+
 import { useState } from "react"
 import { useAuth } from "../context/AuthContext";
 
@@ -11,7 +13,7 @@ function RegisterPage() {
   async function handleRegister() {
     try {
       const response = await fetch(
-        "http://127.0.0.1:5001/register",
+        `${SERVER_URL}/register`,
         {
           method: "POST",
           headers: {

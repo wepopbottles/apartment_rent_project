@@ -1,9 +1,9 @@
-const API_URL = "http://127.0.0.1:5001";
+import { SERVER_URL } from "../config";
 
 export async function apiFetch(endpoint: string, options: RequestInit = {}) {
   const token = localStorage.getItem("token");
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
+  const response = await fetch(`${SERVER_URL}${endpoint}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",

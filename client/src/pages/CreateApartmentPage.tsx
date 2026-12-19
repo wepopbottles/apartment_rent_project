@@ -1,3 +1,5 @@
+import { SERVER_URL } from "../config";
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -51,7 +53,7 @@ export default function CreateApartmentPage() {
 
     if (image) formData.append("image", image);
 
-    const res = await fetch("http://127.0.0.1:5001/apartments", {
+    const res = await fetch(`${SERVER_URL}/apartments`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
