@@ -1,3 +1,5 @@
+import { SERVER_URL } from "../config";
+
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 
@@ -9,7 +11,7 @@ function LoginPage() {
 
   async function handleLogin() {
     try {
-      const response = await fetch("http://127.0.0.1:5001/login", {
+      const response = await fetch(`${SERVER_URL}/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

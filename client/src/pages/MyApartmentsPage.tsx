@@ -1,3 +1,5 @@
+import { SERVER_URL } from "../config";
+
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 
@@ -9,7 +11,7 @@ function MyApartmentsPage() {
 
   useEffect(() => {
     fetch(
-      "http://127.0.0.1:5001/my-apartments",
+      `${SERVER_URL}/my-apartments`,
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem(

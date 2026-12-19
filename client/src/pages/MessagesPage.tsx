@@ -1,3 +1,5 @@
+import { SERVER_URL } from "../config";
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -14,7 +16,7 @@ function MessagesPage() {
   const [dialogs, setDialogs] = useState<Dialog[]>([]);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:5001/dialogs", {
+    fetch(`${SERVER_URL}/dialogs`, {
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },

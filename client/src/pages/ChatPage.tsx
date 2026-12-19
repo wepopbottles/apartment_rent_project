@@ -1,9 +1,11 @@
+import { SERVER_URL } from "../config";
+
 import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import { useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-const socket = io("http://127.0.0.1:5001");
+const socket = io(SERVER_URL);
 
 function ChatPage() {
   const { id } = useParams();
@@ -22,7 +24,7 @@ function ChatPage() {
     if (!id || !token) return;
 
     let active = true;
-    fetch(`http://127.0.0.1:5001/messages/${id}`, {
+    fetch(`${SERVER_URL}/messages/${id}`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -67,7 +69,7 @@ function ChatPage() {
     if (!text || !token || !id) return;
 
     try {
-      const response = await fetch("http://127.0.0.1:5001/messages", {
+      const response = await fetch(`${SERVER_URL}/messages`, {
         method: "POST",
 
         headers: {
