@@ -11,24 +11,15 @@ function Navbar() {
   >([]);
   const { token, user, logout } = useAuth();
 
+  const userId = user?.id;
+
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-
-    let user = null;
-
-    try {
-      user =
-        storedUser && storedUser !== "undefined"
-          ? JSON.parse(storedUser)
-          : null;
-    } catch {
-      user = null;
+    if (userId != null) {
+      socket.emit("register_user", userId);
     }
+  }, [userId]);
 
-    if (user) {
-      socket.emit("register_user", user.id);
-    }
-
+  useEffect(() => {
     const handler = (data: any) => {
       setNotifications((prev) => [
         ...prev,
