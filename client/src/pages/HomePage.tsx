@@ -8,7 +8,7 @@ import {
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { useRef, useState, useEffect } from "react";
-import type { Map } from "leaflet";
+import type { LatLngBounds, Map } from "leaflet";
 
 import ApartmentCard from "../components/ApartmentCard";
 import { useAuth } from "../context/AuthContext";
@@ -20,16 +20,19 @@ import "./HomePage.css";
 
 /* ================= MAP EVENTS ================= */
 
-function MapEvents({ setBounds }: any) {
+type BoundsProps = { setBounds: (bounds: LatLngBounds) => void };
+
+function MapEvents({ setBounds }: BoundsProps) {
+  const map = useMap();
   useMapEvents({
-    moveend: (e) => setBounds(e.target.getBounds()),
-    zoomend: (e) => setBounds(e.target.getBounds()),
+    moveend: () => setBounds(map.getBounds()),
+    zoomend: () => setBounds(map.getBounds()),
   });
 
   return null;
 }
 
-function InitBounds({ setBounds }: any) {
+function InitBounds({ setBounds }: BoundsProps) {
   const map = useMap();
 
   useEffect(() => {
@@ -56,7 +59,7 @@ function HomePage() {
   const [maxPrice, setMaxPrice] = useState("");
   const [rooms, setRooms] = useState("");
 
-  const [bounds, setBounds] = useState<any>(null);
+  const [bounds, setBounds] = useState<LatLngBounds | null>(null);
 
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);

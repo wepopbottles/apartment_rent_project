@@ -34,7 +34,7 @@ function MessagesPage() {
 
       {dialogs.map((dialog) => (
         <div
-          key={dialog.id}
+          key={dialog.apartment_id}
           onClick={() => navigate(`/chat/${dialog.apartment_id}`)}
           style={{
             border: "1px solid #ccc",

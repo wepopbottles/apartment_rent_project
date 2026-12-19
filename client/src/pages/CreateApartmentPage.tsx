@@ -2,10 +2,8 @@ import { SERVER_URL } from "../config";
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
 
 export default function CreateApartmentPage() {
-  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [title, setTitle] = useState("");

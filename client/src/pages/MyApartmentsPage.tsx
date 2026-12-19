@@ -1,9 +1,6 @@
 import { SERVER_URL } from "../config";
 
 import { useEffect, useState } from "react"
-import { useNavigate } from "react-router-dom"
-
-const navigate = useNavigate;
 
 function MyApartmentsPage() {
   const [apartments, setApartments] =
