@@ -62,6 +62,65 @@ flowchart TB
 
 [Исходники клиента](https://github.com/wepopbottles/apartment_rent_project/tree/e9c1705fcf92f2232204af42c4041213cb11c4b5/client/src) · [Исходники сервера](https://github.com/wepopbottles/apartment_rent_project/tree/e9c1705fcf92f2232204af42c4041213cb11c4b5/server)
 
+### Стало
+
+Диаграмма показывает основные компоненты по коду коммита `2074b6e` ветки `final/refactored`. Группировка страниц совпадает с исходной диаграммой.
+
+```mermaid
+flowchart TB
+    subgraph Client["Клиент · React"]
+        App["main.tsx → App"]
+        Shell["MainLayout · Navbar · ProtectedRoute"]
+        Auth["AuthContext"]
+        Catalog["Каталог и объявления<br/>HomePage · ApartmentPage · ApartmentCard<br/>CreateApartmentPage · MyApartmentsPage"]
+        Account["Аккаунт и избранное<br/>LoginPage · RegisterPage · ProfilePage · FavoritesPage"]
+        Chat["Переписка<br/>MessagesPage · ChatPage"]
+        Api["apartmentsApi · favoritesApi · authApi<br/>общий apiFetch"]
+        Config["config.ts · VITE_SERVER_URL"]
+
+        App --> Shell
+        App --> Auth
+        App --> Catalog
+        App --> Account
+        App --> Chat
+        Shell & Chat --> Auth
+        Catalog & Account --> Auth
+        Catalog & Account --> Api
+        Api & Catalog & Account & Chat & Shell -.-> Config
+    end
+
+    subgraph Server["Сервер · Node.js"]
+        Http["server.js · Express"]
+        Socket["server.js · Socket.IO"]
+        Favorites["routes/favorites.js · Express Router"]
+        Query["apartmentsQuery.js · построение SQL"]
+        Middleware["authMiddleware.js"]
+        Pool["db.js · пул подключений"]
+        Uploads["Папка uploads"]
+
+        Http -->|/favorites| Favorites
+        Http -->|GET /apartments| Query
+        Http & Favorites --> Middleware
+        Http & Favorites --> Pool
+        Http --> Uploads
+    end
+
+    Db[("PostgreSQL<br/>users · apartments · favorites<br/>messages · reviews")]
+    Storage[("localStorage")]
+    Maps["OpenStreetMap · Nominatim"]
+
+    Api -->|HTTP| Http
+    Catalog & Account & Chat -->|прямой fetch| Http
+    Chat & Shell <-->|события| Socket
+    Auth --> Storage
+    Catalog -->|карта и геокодирование| Maps
+    Pool --> Db
+```
+
+`HomePage` использует `favoritesApi`, а `Navbar` и `ChatPage` получают данные сессии из `AuthContext`. HTTP-запросы, Socket.IO и адреса фотографий используют общий адрес из `config.ts`. На сервере маршруты избранного вынесены в Express Router, а SQL для каталога строит `apartmentsQuery.js`.
+
+[Код клиента после рефакторинга](https://github.com/wepopbottles/apartment_rent_project/tree/2074b6e99293378e7055b8e10541c9a478bde1b8/client/src) · [Код сервера после рефакторинга](https://github.com/wepopbottles/apartment_rent_project/tree/2074b6e99293378e7055b8e10541c9a478bde1b8/server)
+
 ## Запахи кода в исходной версии
 
 Одна строка соответствует одному будущему Issue.
