@@ -64,7 +64,7 @@ flowchart TB
 
 ### Стало
 
-Диаграмма показывает основные компоненты по коду коммита `7694181` ветки `final/refactored`. Группировка страниц совпадает с исходной диаграммой.
+Диаграмма показывает основные компоненты по коду коммита `a5c6f7e` ветки `final/refactored`. Группировка страниц совпадает с исходной диаграммой.
 
 ```mermaid
 flowchart TB
@@ -75,6 +75,8 @@ flowchart TB
         Catalog["Каталог и объявления<br/>HomePage · ApartmentPage · ApartmentCard<br/>CreateApartmentPage · MyApartmentsPage"]
         Account["Аккаунт и избранное<br/>LoginPage · RegisterPage · ProfilePage · FavoritesPage"]
         Chat["Переписка<br/>MessagesPage · ChatPage"]
+        ChatApi["chatApi.ts"]
+        ChatSocket["chatSocket.ts"]
         Api["apartmentsApi · favoritesApi · authApi<br/>общий apiFetch"]
         Config["config.ts · VITE_SERVER_URL"]
 
@@ -86,7 +88,9 @@ flowchart TB
         Shell & Chat --> Auth
         Catalog & Account --> Auth
         Catalog & Account --> Api
+        Chat -->|ChatPage| ChatApi & ChatSocket
         Api & Catalog & Account & Chat & Shell -.-> Config
+        ChatApi & ChatSocket -.-> Config
     end
 
     subgraph Server["Сервер · Node.js"]
@@ -110,16 +114,18 @@ flowchart TB
     Maps["OpenStreetMap · Nominatim"]
 
     Api -->|HTTP| Http
-    Catalog & Account & Chat -->|прямой fetch| Http
-    Chat & Shell <-->|события| Socket
+    Catalog & Account -->|прямой fetch| Http
+    Chat -->|MessagesPage · GET /dialogs| Http
+    ChatApi -->|HTTP · /messages| Http
+    ChatSocket & Shell <-->|события| Socket
     Auth --> Storage
     Catalog -->|карта и геокодирование| Maps
     Pool --> Db
 ```
 
-`HomePage` использует `favoritesApi`, а `Navbar`, `ChatPage` и `ProfilePage` получают данные пользователя из `AuthContext`. HTTP-запросы, Socket.IO и адреса фотографий используют общий адрес из `config.ts`. На сервере маршруты избранного вынесены в Express Router, а SQL для каталога строит `buildApartmentsQuery()`. Функция один раз проверяет границы карты, выбирает сортировку из таблицы и формирует SQL и параметры из общего списка условий. Пул PostgreSQL читает настройки из переменных окружения, а middleware авторизации проверяет токен без записи заголовка `Authorization` в журнал.
+`HomePage` использует `favoritesApi`, а `Navbar`, `ChatPage` и `ProfilePage` получают данные пользователя из `AuthContext`. `ChatPage` загружает историю и сохраняет сообщения через `chatApi.ts`, а подключение к комнате, подписки и отправку событий делегирует `chatSocket.ts`. Оба модуля используют общий адрес сервера из `config.ts`. На сервере маршруты избранного вынесены в Express Router, а SQL для каталога строит `buildApartmentsQuery()`. Функция один раз проверяет границы карты, выбирает сортировку из таблицы и формирует SQL и параметры из общего списка условий. Пул PostgreSQL читает настройки из переменных окружения, а middleware авторизации проверяет токен без записи заголовка `Authorization` в журнал.
 
-[Код клиента после рефакторинга](https://github.com/wepopbottles/apartment_rent_project/tree/76941814a20421583daa6651567a13b570eff27b/client/src) · [Код сервера после рефакторинга](https://github.com/wepopbottles/apartment_rent_project/tree/76941814a20421583daa6651567a13b570eff27b/server)
+[Код клиента после рефакторинга](https://github.com/wepopbottles/apartment_rent_project/tree/a5c6f7e33e4918420a25546a109a3ec51181f2f8/client/src) · [Код сервера после рефакторинга](https://github.com/wepopbottles/apartment_rent_project/tree/a5c6f7e33e4918420a25546a109a3ec51181f2f8/server)
 
 ## Запахи кода в исходной версии
 
