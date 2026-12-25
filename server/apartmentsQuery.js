@@ -1,128 +1,46 @@
+const sortColumns = new Map([
+  ["price_asc", "price ASC"],
+  ["price_desc", "price DESC"],
+  ["area_desc", "area DESC"],
+]);
+
 function buildApartmentsQuery(filters) {
-    const {
-      search,
-      minPrice,
-      maxPrice,
-      rooms,
-      sortBy,
-      page = 1,
-      limit = 10,
+  const {
+    search, minPrice, maxPrice, rooms, sortBy,
+    page = 1, limit = 10, north, south, east, west,
+  } = filters;
 
-      north,
-      south,
-      east,
-      west,
-    } = filters;
+  const hasMapBounds = Boolean(north && south && east && west);
+  const conditions = [
+    ["title ILIKE", search ? `%${search}%` : search],
+    ["price >=", minPrice],
+    ["price <=", maxPrice],
+    ["rooms =", rooms],
+  ].filter(([, value]) => Boolean(value));
 
-    const pageNumber = Number(page);
+  if (hasMapBounds) {
+    conditions.push(
+      ["lat >=", south],
+      ["lat <=", north],
+      ["lng >=", west],
+      ["lng <=", east],
+    );
+  }
+
+  const values = conditions.map(([, value]) => value);
+  const clauses = [
+    "SELECT * FROM apartments WHERE 1=1",
+    ...conditions.map(([condition], index) => `AND ${condition} $${index + 1}`),
+    `ORDER BY ${sortColumns.get(sortBy) ?? "id DESC"}`,
+  ];
+
+  if (!hasMapBounds) {
     const limitNumber = Number(limit);
+    clauses.push(`LIMIT $${values.length + 1} OFFSET $${values.length + 2}`);
+    values.push(limitNumber, (Number(page) - 1) * limitNumber);
+  }
 
-    const offset = (pageNumber - 1) * limitNumber;
-
-    let query = `
-      SELECT *
-      FROM apartments
-      WHERE 1=1
-    `;
-
-    const values = [];
-
-    if (search) {
-      values.push(`%${search}%`);
-
-      query += `
-        AND title ILIKE
-        $${values.length}
-      `;
-    }
-
-    if (minPrice) {
-      values.push(minPrice);
-
-      query += `
-        AND price >=
-        $${values.length}
-      `;
-    }
-
-    if (maxPrice) {
-      values.push(maxPrice);
-
-      query += `
-        AND price <=
-        $${values.length}
-      `;
-    }
-
-    if (rooms) {
-      values.push(rooms);
-
-      query += `
-        AND rooms =
-        $${values.length}
-      `;
-    }
-
-    if (north && south && east && west) {
-      values.push(south);
-
-      query += `
-    AND lat >=
-    $${values.length}
-  `;
-
-      values.push(north);
-
-      query += `
-    AND lat <=
-    $${values.length}
-  `;
-
-      values.push(west);
-
-      query += `
-    AND lng >=
-    $${values.length}
-  `;
-
-      values.push(east);
-
-      query += `
-    AND lng <=
-    $${values.length}
-  `;
-    }
-
-    let orderBy = "ORDER BY id DESC";
-
-    if (sortBy === "price_asc") {
-      orderBy = "ORDER BY price ASC";
-    }
-
-    if (sortBy === "price_desc") {
-      orderBy = "ORDER BY price DESC";
-    }
-
-    if (sortBy === "area_desc") {
-      orderBy = "ORDER BY area DESC";
-    }
-
-    if (north && south && east && west) {
-      query += `
-    ${orderBy}
-  `;
-    } else {
-      query += `
-    ${orderBy}
-    LIMIT $${values.length + 1}
-    OFFSET $${values.length + 2}
-  `;
-
-      values.push(limitNumber);
-      values.push(offset);
-    }
-
-  return { query, values };
+  return { query: clauses.join("\n"), values };
 }
 
 module.exports = { buildApartmentsQuery };
