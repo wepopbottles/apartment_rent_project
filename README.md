@@ -64,7 +64,7 @@ flowchart TB
 
 ### Стало
 
-Диаграмма показывает основные компоненты по коду коммита `013e5a6` ветки `final/refactored`. Группировка страниц совпадает с исходной диаграммой.
+Диаграмма показывает основные компоненты по коду коммита `7694181` ветки `final/refactored`. Группировка страниц совпадает с исходной диаграммой.
 
 ```mermaid
 flowchart TB
@@ -93,7 +93,7 @@ flowchart TB
         Http["server.js · Express"]
         Socket["server.js · Socket.IO"]
         Favorites["routes/favorites.js · Express Router"]
-        Query["apartmentsQuery.js · построение SQL"]
+        Query["apartmentsQuery.js<br/>buildApartmentsQuery()"]
         Middleware["authMiddleware.js"]
         Pool["db.js · пул PostgreSQL<br/>настройки из переменных окружения"]
         Uploads["Папка uploads"]
@@ -117,9 +117,9 @@ flowchart TB
     Pool --> Db
 ```
 
-`HomePage` использует `favoritesApi`, а `Navbar`, `ChatPage` и `ProfilePage` получают данные пользователя из `AuthContext`. HTTP-запросы, Socket.IO и адреса фотографий используют общий адрес из `config.ts`. На сервере маршруты избранного вынесены в Express Router, а SQL для каталога строит `apartmentsQuery.js`. Пул PostgreSQL читает настройки из переменных окружения, а middleware авторизации проверяет токен без записи заголовка `Authorization` в журнал.
+`HomePage` использует `favoritesApi`, а `Navbar`, `ChatPage` и `ProfilePage` получают данные пользователя из `AuthContext`. HTTP-запросы, Socket.IO и адреса фотографий используют общий адрес из `config.ts`. На сервере маршруты избранного вынесены в Express Router, а SQL для каталога строит `buildApartmentsQuery()`. Функция один раз проверяет границы карты, выбирает сортировку из таблицы и формирует SQL и параметры из общего списка условий. Пул PostgreSQL читает настройки из переменных окружения, а middleware авторизации проверяет токен без записи заголовка `Authorization` в журнал.
 
-[Код клиента после рефакторинга](https://github.com/wepopbottles/apartment_rent_project/tree/013e5a652bd9ef74eb06e95860c6284d5bc2aff6/client/src) · [Код сервера после рефакторинга](https://github.com/wepopbottles/apartment_rent_project/tree/013e5a652bd9ef74eb06e95860c6284d5bc2aff6/server)
+[Код клиента после рефакторинга](https://github.com/wepopbottles/apartment_rent_project/tree/76941814a20421583daa6651567a13b570eff27b/client/src) · [Код сервера после рефакторинга](https://github.com/wepopbottles/apartment_rent_project/tree/76941814a20421583daa6651567a13b570eff27b/server)
 
 ## Запахи кода в исходной версии
 
