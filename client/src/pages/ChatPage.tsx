@@ -1,18 +1,21 @@
-import { SERVER_URL } from "../config";
-
 import { useEffect, useState } from "react";
-import { io } from "socket.io-client";
 import { useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-const socket = io(SERVER_URL);
+import { loadChatHistory, saveChatMessage } from "../api/chatApi";
+import {
+  broadcastChatMessage,
+  notifyChatTyping,
+  subscribeToChat,
+} from "../api/chatSocket";
+import type { ChatMessage } from "../types/ChatMessage";
 
 function ChatPage() {
   const { id } = useParams();
   const { token, user } = useAuth();
   const userId = user?.id;
 
-  const [messages, setMessages] = useState<any[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
 
   const [text, setText] = useState("");
 
@@ -24,44 +27,24 @@ function ChatPage() {
     if (!id || !token) return;
 
     let active = true;
-    fetch(`${SERVER_URL}/messages/${id}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
-      .then((res) => res.json())
+    loadChatHistory(id, token)
       .then((data) => {
         if (active) setMessages(data);
       })
       .catch((err) => console.log(err));
 
-    socket.emit("join_room", String(id));
-
-    if (userId != null) {
-      socket.emit("register_user", userId);
-    }
-
-    socket.on("receive_message", (data) => {
-      setMessages((prev) => [...prev, data]);
-    });
-
-    socket.on("online_users", (users) => {
-      setOnlineUsers(users);
-    });
-
-    socket.on("user_typing", (data) => {
-      setTypingUser(data.email);
-
-      setTimeout(() => {
-        setTypingUser("");
-      }, 2000);
+    const unsubscribe = subscribeToChat(id, userId, {
+      onMessage: (message) => setMessages((prev) => [...prev, message]),
+      onOnlineUsers: setOnlineUsers,
+      onTyping: ({ email }) => {
+        setTypingUser(email);
+        setTimeout(() => setTypingUser(""), 2000);
+      },
     });
 
     return () => {
       active = false;
-      socket.off("receive_message");
-      socket.off("online_users");
-      socket.off("user_typing");
+      unsubscribe();
     };
   }, [id, token, userId]);
 
@@ -69,28 +52,8 @@ function ChatPage() {
     if (!text || !token || !id) return;
 
     try {
-      const response = await fetch(`${SERVER_URL}/messages`, {
-        method: "POST",
-
-        headers: {
-          "Content-Type": "application/json",
-
-          Authorization: `Bearer ${token}`,
-        },
-
-        body: JSON.stringify({
-          apartmentId: Number(id),
-          text,
-        }),
-      });
-
-      const data = await response.json();
-
-      socket.emit("send_message", {
-        ...data,
-        room: id,
-      });
-
+      const message = await saveChatMessage(id, token, text);
+      broadcastChatMessage(id, message);
       setText("");
     } catch (error) {
       console.log(error);
@@ -138,10 +101,7 @@ function ChatPage() {
 
           if (!user) return;
 
-          socket.emit("typing", {
-            room: id,
-            email: user.email,
-          });
+          notifyChatTyping(id, user.email);
         }}
         placeholder="Сообщение"
       />
